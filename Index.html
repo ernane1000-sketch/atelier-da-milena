@@ -1,0 +1,811 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier da Milena — Análise & Dissertação Linguística</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fontes Elegantes (Editorial + Leitura) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: {
+              50: '#FDFBF7',
+              100: '#F7F3EA',
+              200: '#EDE5D5',
+              300: '#DFD2BC',
+            },
+            navy: {
+              700: '#243B55',
+              800: '#1B2D45',
+              900: '#101D30',
+            },
+            terracotta: {
+              500: '#B85D3B',
+              600: '#9F4A2B',
+            },
+            gold: {
+              400: '#D4AF6A',
+              500: '#B8924A',
+            }
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F7F3EA;
+      color: #1B2D45;
+      background-image: radial-gradient(#DFD2BC 0.6px, transparent 0.6px);
+      background-size: 20px 20px;
+    }
+    .paper-card {
+      background-color: #FDFBF7;
+      box-shadow: 0 10px 30px -10px rgba(16, 29, 48, 0.08), 0 1px 3px rgba(16, 29, 48, 0.04);
+      border: 1px solid #EDE5D5;
+    }
+    .fade-in {
+      animation: fadeIn 0.45s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .shimmer-bar {
+      background: linear-gradient(90deg, #EDE5D5 25%, #FDFBF7 50%, #EDE5D5 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.6s infinite;
+    }
+  </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col antialiased selection:bg-terracotta-500/20 selection:text-navy-900">
+
+  <!-- Barra de Notificação / Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden transform transition-all duration-300 bg-navy-900 text-cream-50 px-5 py-3 rounded-xl shadow-xl border border-gold-500/40 flex items-center gap-2.5 text-sm font-medium">
+    <svg class="w-4 h-4 text-gold-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    <span id="toastMessage">Ação concluída!</span>
+  </div>
+
+  <!-- Cabeçalho Editorial -->
+  <header class="w-full border-b border-cream-300/80 bg-cream-50/90 backdrop-blur-sm sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <!-- Ícone Pena/Livro em SVG -->
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-navy-800 text-gold-400 flex items-center justify-center shadow-md shrink-0">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif text-2xl sm:text-3xl font-bold text-navy-900 leading-none tracking-tight">Atelier da Milena</h1>
+          <p class="text-[11px] sm:text-xs text-terracotta-600 font-medium mt-0.5 tracking-wide uppercase">Dissecação & Dissertação de Palavras</p>
+        </div>
+      </div>
+
+      <!-- Botão Abrir Histórico / Favoritos -->
+      <button id="toggleDrawerBtn" type="button" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 border border-cream-300 text-navy-800 text-xs sm:text-sm font-medium transition-colors shadow-sm cursor-pointer">
+        <svg class="w-4 h-4 text-terracotta-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+        </svg>
+        <span class="hidden sm:inline">Favoritos & Histórico</span>
+        <span id="savedCountBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-navy-800 text-cream-50 text-[10px] font-bold">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Faixa Dedicatória -->
+  <div class="w-full bg-navy-800 text-cream-100 text-center py-2 px-4 text-xs sm:text-[13px] tracking-wide">
+    <span class="font-serif italic text-gold-400 text-sm mr-1">“</span>
+    Um presente especial para a professora Milena, apaixonada pela arte de ensinar a língua portuguesa.
+    <span class="font-serif italic text-gold-400 text-sm ml-1">”</span>
+  </div>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+
+    <!-- Caixa de Busca / Entrada Principal -->
+    <section class="paper-card rounded-2xl p-6 sm:p-8 text-center">
+      <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-navy-900 mb-2">Explore a alma de cada palavra</h2>
+      <p class="text-sm sm:text-base text-navy-700/80 max-w-2xl mx-auto mb-6">
+        Digite uma palavra, expressão ou frase para receber uma dissertação linguística completa: etimologia, divisão silábica, morfologia, sentidos, exemplos e dicas didáticas para a sala de aula.
+      </p>
+
+      <form id="analyzeForm" class="max-w-2xl mx-auto flex flex-col sm:flex-row gap-3">
+        <input
+          id="wordInput"
+          type="text"
+          autocomplete="off"
+          placeholder="Ex.: Saudade, Resiliência, Quem tem boca vai a Roma..."
+          class="flex-1 w-full px-4 py-3.5 rounded-xl bg-white border border-cream-300 focus:border-terracotta-500 focus:ring-2 focus:ring-terracotta-500/20 outline-none text-navy-900 placeholder:text-navy-700/40 text-sm sm:text-base shadow-inner transition-all"
+        />
+        <button
+          id="submitBtn"
+          type="submit"
+          class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-[0.98] text-cream-50 font-semibold text-sm sm:text-base shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+          </svg>
+          <span>Analisar / Dissertar</span>
+        </button>
+      </form>
+
+      <!-- Sugestões Rápidas -->
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
+        <span class="text-xs text-navy-700/60 font-medium mr-1">Exemplos rápidos:</span>
+        <button type="button" class="example-chip px-3 py-1.5 rounded-full text-xs font-medium bg-cream-100 hover:bg-terracotta-500 hover:text-white border border-cream-300 text-navy-800 transition-colors cursor-pointer">Saudade</button>
+        <button type="button" class="example-chip px-3 py-1.5 rounded-full text-xs font-medium bg-cream-100 hover:bg-terracotta-500 hover:text-white border border-cream-300 text-navy-800 transition-colors cursor-pointer">Resiliência</button>
+        <button type="button" class="example-chip px-3 py-1.5 rounded-full text-xs font-medium bg-cream-100 hover:bg-terracotta-500 hover:text-white border border-cream-300 text-navy-800 transition-colors cursor-pointer">Efêmero</button>
+        <button type="button" class="example-chip px-3 py-1.5 rounded-full text-xs font-medium bg-cream-100 hover:bg-terracotta-500 hover:text-white border border-cream-300 text-navy-800 transition-colors cursor-pointer">Quem tem boca vai a Roma</button>
+      </div>
+    </section>
+
+    <!-- Estado de Carregamento -->
+    <section id="loadingState" class="hidden paper-card rounded-2xl p-8 sm:p-10 text-center fade-in">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-cream-100 border border-cream-300 mb-4">
+        <svg class="w-7 h-7 text-terracotta-500 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+        </svg>
+      </div>
+      <h3 class="font-serif text-2xl font-semibold text-navy-900 mb-1">Dissertando sobre a palavra...</h3>
+      <p id="loadingSubtitle" class="text-sm text-navy-700/70 mb-6">Pesquisando etimologia, morfologia, sentidos e usos literários.</p>
+      <div class="max-w-xl mx-auto space-y-3">
+        <div class="h-3.5 rounded-full shimmer-bar w-full"></div>
+        <div class="h-3.5 rounded-full shimmer-bar w-5/6 mx-auto"></div>
+        <div class="h-3.5 rounded-full shimmer-bar w-4/6 mx-auto"></div>
+      </div>
+    </section>
+
+    <!-- Estado de Erro -->
+    <section id="errorState" class="hidden paper-card rounded-2xl p-6 sm:p-8 border-l-4 border-l-terracotta-500 fade-in">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-full bg-terracotta-500/10 text-terracotta-600 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="font-serif text-xl font-bold text-navy-900">Ops! Não foi possível concluir a análise</h3>
+          <p id="errorMessage" class="text-sm text-navy-700/80 mt-1">Verifique sua conexão e tente novamente em alguns instantes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Área de Resultado da Dissertação -->
+    <section id="resultContainer" class="hidden space-y-6 fade-in">
+
+      <!-- Cabeçalho do Resultado + Ações -->
+      <div class="paper-card rounded-2xl p-6 sm:p-8 border-t-4 border-t-navy-800">
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4 border-b border-cream-200 pb-5 mb-6">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span id="resTipoTag" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-gold-500/20 text-navy-900 border border-gold-500/30">Palavra</span>
+              <span id="resClasseTag" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-terracotta-500/10 text-terracotta-600 border border-terracotta-500/20">Substantivo</span>
+            </div>
+            <h2 id="resTermo" class="font-serif text-4xl sm:text-5xl font-bold text-navy-900 leading-tight break-words">Saudade</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="copyBtn" type="button" class="px-3.5 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 border border-cream-300 text-navy-800 text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4 text-navy-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Copiar Análise</span>
+            </button>
+            <button id="favBtn" type="button" class="px-3.5 py-2 rounded-xl bg-cream-100 hover:bg-gold-500/20 border border-cream-300 text-navy-800 text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
+              <svg id="favIcon" class="w-4 h-4 text-gold-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+              </svg>
+              <span id="favBtnText">Salvar nos Favoritos</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Visão Geral / Dissertação -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-widest text-terracotta-600 mb-2 flex items-center gap-2">
+            <span class="w-5 h-[1.5px] bg-terracotta-500 inline-block"></span>
+            Visão Geral & Dissertação
+          </h3>
+          <div id="resVisaoGeral" class="font-serif text-lg sm:text-xl leading-relaxed text-navy-900 space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Grade de Cards Linguísticos -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Etimologia -->
+        <article class="paper-card rounded-2xl p-6">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-navy-800 mb-3 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-gold-500/15 text-gold-500 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </span>
+            Etimologia (Origem)
+          </h3>
+          <p id="resEtimologia" class="text-sm sm:text-[15px] leading-relaxed text-navy-800"></p>
+        </article>
+
+        <!-- Separação Silábica e Fonética -->
+        <article class="paper-card rounded-2xl p-6">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-navy-800 mb-3 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-navy-800/10 text-navy-800 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" /></svg>
+            </span>
+            Separação Silábica & Fonética
+          </h3>
+          <p id="resSeparacao" class="font-serif text-2xl font-bold text-terracotta-600 mb-2"></p>
+          <p id="resFonetica" class="text-sm sm:text-[15px] leading-relaxed text-navy-800"></p>
+        </article>
+
+        <!-- Classe Gramatical -->
+        <article class="paper-card rounded-2xl p-6">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-navy-800 mb-3 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-terracotta-500/15 text-terracotta-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" /></svg>
+            </span>
+            Classe Gramatical
+          </h3>
+          <p id="resClasseDetalhe" class="text-sm sm:text-[15px] leading-relaxed text-navy-800"></p>
+        </article>
+
+        <!-- Estrutura Morfológica -->
+        <article class="paper-card rounded-2xl p-6">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-navy-800 mb-3 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-navy-800/10 text-navy-800 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.25 6.087c0-.355.186-.676.401-.959.221-.29.349-.634.349-1.003 0-1.036-1.007-1.875-2.25-1.875s-2.25.84-2.25 1.875c0 .369.128.713.349 1.003.215.283.401.604.401.959v0a.64.64 0 01-.657.643 48.39 48.39 0 01-4.163-.3c.186 1.613.293 3.25.315 4.907a.656.656 0 01-.658.663v0c-.355 0-.676-.186-.959-.401a1.647 1.647 0 00-1.003-.349c-1.036 0-1.875 1.007-1.875 2.25s.84 2.25 1.875 2.25c.369 0 .713-.128 1.003-.349.283-.215.604-.401.959-.401v0c.31 0 .555.26.532.57a48.039 48.039 0 01-.642 5.056c1.518.19 3.058.309 4.616.354a.64.64 0 00.657-.643v0c0-.355-.186-.676-.401-.959a1.647 1.647 0 01-.349-1.003c0-1.035 1.008-1.875 2.25-1.875 1.243 0 2.25.84 2.25 1.875 0 .369-.128.713-.349 1.003-.215.283-.4.604-.4.959v0c0 .333.277.599.61.58a48.1 48.1 0 005.427-.63 48.05 48.05 0 00.582-4.717.532.532 0 00-.533-.57v0c-.355 0-.676.186-.959.401-.29.221-.634.349-1.003.349-1.035 0-1.875-1.007-1.875-2.25s.84-2.25 1.875-2.25c.37 0 .713.128 1.003.349.283.215.604.401.96.401v0a.656.656 0 00.658-.663 48.422 48.422 0 00-.37-5.36c-1.886.342-3.81.574-5.766.689a.578.578 0 01-.61-.58v0z" /></svg>
+            </span>
+            Estrutura Morfológica
+          </h3>
+          <p id="resMorfologia" class="text-sm sm:text-[15px] leading-relaxed text-navy-800"></p>
+        </article>
+      </div>
+
+      <!-- Significados (Denotativo e Conotativo) -->
+      <article class="paper-card rounded-2xl p-6 sm:p-7">
+        <h3 class="text-xs font-bold uppercase tracking-widest text-navy-800 mb-4 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-gold-500/15 text-gold-500 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" /></svg>
+          </span>
+          Significados (Denotativo & Conotativo)
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-cream-100/70 border border-cream-200">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-navy-800 mb-1.5">Sentido Denotativo (Literal)</p>
+            <p id="resDenotativo" class="text-sm leading-relaxed text-navy-800"></p>
+          </div>
+          <div class="p-4 rounded-xl bg-cream-100/70 border border-cream-200">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-terracotta-600 mb-1.5">Sentido Conotativo (Figurado / Polissemia)</p>
+            <p id="resConotativo" class="text-sm leading-relaxed text-navy-800"></p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Aplicação em Frases -->
+      <article class="paper-card rounded-2xl p-6 sm:p-7">
+        <h3 class="text-xs font-bold uppercase tracking-widest text-navy-800 mb-4 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-terracotta-500/15 text-terracotta-600 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" /></svg>
+          </span>
+          Aplicação em Frases
+        </h3>
+        <div id="resExemplos" class="space-y-3"></div>
+      </article>
+
+      <!-- Sinônimos e Antônimos -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <article class="paper-card rounded-2xl p-6">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-navy-800 mb-3">Sinônimos & Expressões Próximas</h3>
+          <div id="resSinonimos" class="flex flex-wrap gap-2"></div>
+        </article>
+        <article class="paper-card rounded-2xl p-6">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-navy-800 mb-3">Antônimos & Ideias Opostas</h3>
+          <div id="resAntonimos" class="flex flex-wrap gap-2"></div>
+        </article>
+      </div>
+
+      <!-- Curiosidade ou Dica Didática -->
+      <article class="rounded-2xl p-6 sm:p-7 bg-navy-800 text-cream-50 shadow-lg border border-gold-500/30">
+        <h3 class="text-xs font-bold uppercase tracking-widest text-gold-400 mb-2 flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342" /></svg>
+          Curiosidade & Dica Didática para a Sala de Aula
+        </h3>
+        <p id="resDica" class="font-serif text-lg sm:text-xl leading-relaxed text-cream-100/95 italic"></p>
+      </article>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="w-full border-t border-cream-300/70 bg-cream-50/70 py-6 px-4 text-center mt-12">
+    <p class="font-serif italic text-base text-navy-800">“A linguagem é a casa do ser.”</p>
+    <p class="text-xs text-navy-700/60 mt-1">Atelier da Milena — Feito com carinho para celebrar o ensino da língua portuguesa.</p>
+  </footer>
+
+  <!-- Painel Lateral (Drawer) de Favoritos & Histórico -->
+  <div id="drawerOverlay" class="fixed inset-0 bg-navy-900/40 backdrop-blur-[2px] z-40 hidden"></div>
+  <aside id="historyDrawer" class="fixed top-0 right-0 h-full w-full max-w-sm bg-cream-50 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col border-l border-cream-300">
+    <div class="p-5 border-b border-cream-200 flex items-center justify-between bg-cream-100">
+      <h2 class="font-serif text-2xl font-bold text-navy-900">Caderno de Estudos</h2>
+      <button id="closeDrawerBtn" type="button" class="p-2 rounded-lg hover:bg-cream-200 text-navy-800 transition-colors cursor-pointer" aria-label="Fechar painel">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Abas do Drawer -->
+    <div class="flex border-b border-cream-200 bg-cream-50">
+      <button id="tabFavBtn" type="button" class="flex-1 py-3 text-xs font-bold uppercase tracking-wider border-b-2 border-terracotta-500 text-terracotta-600 cursor-pointer">Favoritos</button>
+      <button id="tabHistBtn" type="button" class="flex-1 py-3 text-xs font-bold uppercase tracking-wider border-b-2 border-transparent text-navy-700/60 hover:text-navy-900 cursor-pointer">Histórico</button>
+    </div>
+
+    <!-- Lista de Itens -->
+    <div id="drawerList" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+
+    <div class="p-4 border-t border-cream-200 bg-cream-100/60">
+      <button id="clearListBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-semibold text-terracotta-600 hover:bg-terracotta-500/10 border border-terracotta-500/20 transition-colors cursor-pointer">
+        Limpar lista atual
+      </button>
+    </div>
+  </aside>
+
+  <script>
+    // =========================================================
+    // Configuração da API Gemini
+    // =========================================================
+    const apiKey = "";
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+    // Chaves do localStorage
+    const STORAGE_FAVS = "atelier_milena_favoritos_v1";
+    const STORAGE_HIST = "atelier_milena_historico_v1";
+
+    // Estado da aplicação
+    let currentAnalysis = null;
+    let activeDrawerTab = "fav"; // "fav" | "hist"
+
+    // Elementos do DOM
+    const analyzeForm = document.getElementById("analyzeForm");
+    const wordInput = document.getElementById("wordInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const loadingState = document.getElementById("loadingState");
+    const loadingSubtitle = document.getElementById("loadingSubtitle");
+    const errorState = document.getElementById("errorState");
+    const errorMessage = document.getElementById("errorMessage");
+    const resultContainer = document.getElementById("resultContainer");
+    const copyBtn = document.getElementById("copyBtn");
+    const favBtn = document.getElementById("favBtn");
+    const favBtnText = document.getElementById("favBtnText");
+    const favIcon = document.getElementById("favIcon");
+
+    const toggleDrawerBtn = document.getElementById("toggleDrawerBtn");
+    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+    const drawerOverlay = document.getElementById("drawerOverlay");
+    const historyDrawer = document.getElementById("historyDrawer");
+    const tabFavBtn = document.getElementById("tabFavBtn");
+    const tabHistBtn = document.getElementById("tabHistBtn");
+    const drawerList = document.getElementById("drawerList");
+    const clearListBtn = document.getElementById("clearListBtn");
+    const savedCountBadge = document.getElementById("savedCountBadge");
+
+    // Utilitário de Toast (substitui alert)
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toastMessage");
+      toastMsg.textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 2800);
+    }
+
+    // Leitura e gravação segura no localStorage
+    function getStoredList(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function setStoredList(key, list) {
+      try {
+        localStorage.setItem(key, JSON.stringify(list));
+      } catch {
+        // Ignora erro de cota
+      }
+      updateBadge();
+    }
+
+    function updateBadge() {
+      const favs = getStoredList(STORAGE_FAVS);
+      savedCountBadge.textContent = favs.length;
+    }
+
+    function isFavorited(termo) {
+      const favs = getStoredList(STORAGE_FAVS);
+      return favs.some(item => item.termo.toLowerCase() === termo.toLowerCase());
+    }
+
+    function updateFavButtonState() {
+      if (!currentAnalysis) return;
+      if (isFavorited(currentAnalysis.termo)) {
+        favBtnText.textContent = "Salvo nos Favoritos";
+        favIcon.setAttribute("fill", "currentColor");
+        favBtn.classList.add("bg-gold-500/20", "border-gold-500/40");
+      } else {
+        favBtnText.textContent = "Salvar nos Favoritos";
+        favIcon.setAttribute("fill", "none");
+        favBtn.classList.remove("bg-gold-500/20", "border-gold-500/40");
+      }
+    }
+
+    // Retry com backoff exponencial para chamadas à API
+    async function fetchWithRetry(url, options, retries = 3, delay = 1000) {
+      for (let i = 0; i < retries; i++) {
+        const response = await fetch(url, options);
+        if (response.ok) return response;
+        if (i < retries - 1) {
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        } else {
+          throw new Error(`HTTP ${response.status}`);
+        }
+      }
+    }
+
+    // Schema JSON estruturado para o Gemini
+    const responseSchema = {
+      type: "OBJECT",
+      properties: {
+        termo: { type: "STRING" },
+        tipo: { type: "STRING", description: "Palavra, Expressão ou Frase" },
+        classeResumo: { type: "STRING", description: "Ex.: Substantivo feminino, Verbo, Provérbio, etc." },
+        visaoGeral: { type: "STRING", description: "Dissertação fluida e elegante (2 a 3 parágrafos separados por \\n\\n) sobre a riqueza da palavra ou frase na língua portuguesa." },
+        etimologia: { type: "STRING", description: "Origem detalhada (latim, grego, árabe, tupi, etc.) e evolução até o sentido atual." },
+        separacaoSilabica: { type: "STRING", description: "Ex.: sau-da-de (ou para frases, a divisão das palavras-chave)" },
+        fonetica: { type: "STRING", description: "Número de sílabas, classificação (monossílaba, dissílaba, trissílaba, polissílaba) e sílaba tônica (oxítona, paroxítona, proparoxítona)." },
+        classeGramatical: { type: "STRING", description: "Análise gramatical completa. Se for frase, analise as palavras-chave." },
+        denotativo: { type: "STRING", description: "Sentido literal, de dicionário." },
+        conotativo: { type: "STRING", description: "Sentidos figurados, poéticos e possíveis polissemias." },
+        morfologia: { type: "STRING", description: "Radical, prefixo, sufixo, vogal temática e desinências quando aplicável." },
+        exemplos: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: {
+              contexto: { type: "STRING", description: "Ex.: Uso no dia a dia, Formal / Literário, Sentido figurado" },
+              frase: { type: "STRING" }
+            },
+            propertyOrdering: ["contexto", "frase"]
+          }
+        },
+        sinonimos: { type: "ARRAY", items: { type: "STRING" } },
+        antonimos: { type: "ARRAY", items: { type: "STRING" } },
+        dicaDidatica: { type: "STRING", description: "Uma curiosidade interessante ou dica pedagógica que uma professora pode usar em sala de aula." }
+      },
+      propertyOrdering: [
+        "termo", "tipo", "classeResumo", "visaoGeral", "etimologia",
+        "separacaoSilabica", "fonetica", "classeGramatical", "denotativo",
+        "conotativo", "morfologia", "exemplos", "sinonimos", "antonimos", "dicaDidatica"
+      ]
+    };
+
+    // Chamada à API do Gemini
+    async function analyzeTerm(term) {
+      const cleaned = term.trim();
+      if (!cleaned) return;
+
+      wordInput.value = cleaned;
+      errorState.classList.add("hidden");
+      resultContainer.classList.add("hidden");
+      loadingState.classList.remove("hidden");
+      loadingSubtitle.textContent = `Analisando “${cleaned}” — etimologia, morfologia, sentidos e usos literários.`;
+      submitBtn.disabled = true;
+      submitBtn.classList.add("opacity-70", "cursor-not-allowed");
+
+      const systemPrompt =
+        "Você é uma linguista, filóloga e professora doutora de língua portuguesa brasileira. " +
+        "Sua escrita é calorosa, culta, didática e encantadora — feita especialmente como presente para a professora Milena, apaixonada pela língua portuguesa. " +
+        "Responda sempre em português do Brasil, com precisão gramatical, etimológica e rigor acadêmico acessível.";
+
+      const userPrompt =
+        `Faça uma dissertação linguística completa e detalhada sobre a seguinte palavra, expressão ou frase: "${cleaned}". ` +
+        `Preencha todos os campos solicitados com profundidade. Para "exemplos", forneça exatamente 3 frases bem construídas: uma do dia a dia, uma formal/literária e uma no sentido figurado (se aplicável).`;
+
+      try {
+        const payload = {
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ parts: [{ text: userPrompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: responseSchema
+          }
+        };
+
+        const response = await fetchWithRetry(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        const jsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!jsonText) {
+          throw new Error("Resposta vazia da API.");
+        }
+
+        const parsed = JSON.parse(jsonText);
+        parsed.savedAt = new Date().toISOString();
+
+        currentAnalysis = parsed;
+        renderAnalysis(parsed);
+        saveToHistory(parsed);
+
+      } catch (err) {
+        errorMessage.textContent = "Não conseguimos gerar a dissertação agora. Verifique sua conexão e tente novamente.";
+        errorState.classList.remove("hidden");
+      } finally {
+        loadingState.classList.add("hidden");
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("opacity-70", "cursor-not-allowed");
+      }
+    }
+
+    // Renderização segura do resultado
+    function renderAnalysis(data) {
+      document.getElementById("resTermo").textContent = data.termo || "";
+      document.getElementById("resTipoTag").textContent = data.tipo || "Termo";
+      document.getElementById("resClasseTag").textContent = data.classeResumo || "Língua Portuguesa";
+
+      // Visão Geral (suporte a múltiplos parágrafos)
+      const visaoContainer = document.getElementById("resVisaoGeral");
+      visaoContainer.innerHTML = "";
+      (data.visaoGeral || "").split(/\n\n+/).filter(Boolean).forEach(para => {
+        const p = document.createElement("p");
+        p.textContent = para.trim();
+        visaoContainer.appendChild(p);
+      });
+
+      document.getElementById("resEtimologia").textContent = data.etimologia || "";
+      document.getElementById("resSeparacao").textContent = data.separacaoSilabica || "";
+      document.getElementById("resFonetica").textContent = data.fonetica || "";
+      document.getElementById("resClasseDetalhe").textContent = data.classeGramatical || "";
+      document.getElementById("resMorfologia").textContent = data.morfologia || "";
+      document.getElementById("resDenotativo").textContent = data.denotativo || "";
+      document.getElementById("resConotativo").textContent = data.conotativo || "";
+      document.getElementById("resDica").textContent = data.dicaDidatica || "";
+
+      // Exemplos em frases
+      const exemplosContainer = document.getElementById("resExemplos");
+      exemplosContainer.innerHTML = "";
+      (data.exemplos || []).forEach(ex => {
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-xl bg-cream-100/70 border border-cream-200 border-l-4 border-l-gold-500";
+        const label = document.createElement("span");
+        label.className = "block text-[11px] font-bold uppercase tracking-wider text-terracotta-600 mb-1";
+        label.textContent = ex.contexto || "Exemplo";
+        const phrase = document.createElement("p");
+        phrase.className = "font-serif text-lg text-navy-900 leading-snug";
+        phrase.textContent = `“${ex.frase || ""}”`;
+        card.appendChild(label);
+        card.appendChild(phrase);
+        exemplosContainer.appendChild(card);
+      });
+
+      // Sinônimos
+      const sinContainer = document.getElementById("resSinonimos");
+      sinContainer.innerHTML = "";
+      (data.sinonimos || []).forEach(s => {
+        const chip = document.createElement("span");
+        chip.className = "px-3 py-1 rounded-full text-xs font-medium bg-navy-800/8 text-navy-800 border border-navy-800/15";
+        chip.textContent = s;
+        sinContainer.appendChild(chip);
+      });
+
+      // Antônimos
+      const antContainer = document.getElementById("resAntonimos");
+      antContainer.innerHTML = "";
+      (data.antonimos || []).forEach(a => {
+        const chip = document.createElement("span");
+        chip.className = "px-3 py-1 rounded-full text-xs font-medium bg-terracotta-500/10 text-terracotta-600 border border-terracotta-500/20";
+        chip.textContent = a;
+        antContainer.appendChild(chip);
+      });
+
+      updateFavButtonState();
+      resultContainer.classList.remove("hidden");
+      resultContainer.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // Histórico automático
+    function saveToHistory(item) {
+      let hist = getStoredList(STORAGE_HIST);
+      hist = hist.filter(h => h.termo.toLowerCase() !== item.termo.toLowerCase());
+      hist.unshift(item);
+      if (hist.length > 25) hist = hist.slice(0, 25);
+      setStoredList(STORAGE_HIST, hist);
+      if (activeDrawerTab === "hist") renderDrawerList();
+    }
+
+    // Favoritos
+    favBtn.addEventListener("click", () => {
+      if (!currentAnalysis) return;
+      let favs = getStoredList(STORAGE_FAVS);
+      if (isFavorited(currentAnalysis.termo)) {
+        favs = favs.filter(f => f.termo.toLowerCase() !== currentAnalysis.termo.toLowerCase());
+        showToast("Removido dos favoritos.");
+      } else {
+        favs.unshift(currentAnalysis);
+        showToast("Salvo nos favoritos!");
+      }
+      setStoredList(STORAGE_FAVS, favs);
+      updateFavButtonState();
+      if (activeDrawerTab === "fav") renderDrawerList();
+    });
+
+    // Copiar Análise (usando document.execCommand para compatibilidade)
+    copyBtn.addEventListener("click", () => {
+      if (!currentAnalysis) return;
+      const d = currentAnalysis;
+      const exemplosTxt = (d.exemplos || []).map(e => `- [${e.contexto}] "${e.frase}"`).join("\n");
+      const texto = [
+        `ATELIER DA MILENA — ${d.termo.toUpperCase()}`,
+        `Tipo: ${d.tipo} | Classe: ${d.classeResumo}`,
+        ``,
+        `VISÃO GERAL & DISSERTAÇÃO`,
+        d.visaoGeral,
+        ``,
+        `ETIMOLOGIA`,
+        d.etimologia,
+        ``,
+        `SEPARAÇÃO SILÁBICA & FONÉTICA`,
+        `${d.separacaoSilabica} — ${d.fonetica}`,
+        ``,
+        `CLASSE GRAMATICAL`,
+        d.classeGramatical,
+        ``,
+        `SIGNIFICADOS`,
+        `Denotativo: ${d.denotativo}`,
+        `Conotativo: ${d.conotativo}`,
+        ``,
+        `ESTRUTURA MORFOLÓGICA`,
+        d.morfologia,
+        ``,
+        `APLICAÇÃO EM FRASES`,
+        exemplosTxt,
+        ``,
+        `SINÔNIMOS: ${(d.sinonimos || []).join(", ")}`,
+        `ANTÔNIMOS: ${(d.antonimos || []).join(", ")}`,
+        ``,
+        `CURIOSIDADE & DICA DIDÁTICA`,
+        d.dicaDidatica
+      ].join("\n");
+
+      const textarea = document.createElement("textarea");
+      textarea.value = texto;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("Análise copiada para a área de transferência!");
+      } catch {
+        showToast("Não foi possível copiar automaticamente.");
+      }
+      document.body.removeChild(textarea);
+    });
+
+    // Drawer Lateral
+    function openDrawer() {
+      drawerOverlay.classList.remove("hidden");
+      historyDrawer.classList.remove("translate-x-full");
+      renderDrawerList();
+    }
+
+    function closeDrawer() {
+      drawerOverlay.classList.add("hidden");
+      historyDrawer.classList.add("translate-x-full");
+    }
+
+    function switchDrawerTab(tab) {
+      activeDrawerTab = tab;
+      if (tab === "fav") {
+        tabFavBtn.classList.add("border-terracotta-500", "text-terracotta-600");
+        tabFavBtn.classList.remove("border-transparent", "text-navy-700/60");
+        tabHistBtn.classList.remove("border-terracotta-500", "text-terracotta-600");
+        tabHistBtn.classList.add("border-transparent", "text-navy-700/60");
+      } else {
+        tabHistBtn.classList.add("border-terracotta-500", "text-terracotta-600");
+        tabHistBtn.classList.remove("border-transparent", "text-navy-700/60");
+        tabFavBtn.classList.remove("border-terracotta-500", "text-terracotta-600");
+        tabFavBtn.classList.add("border-transparent", "text-navy-700/60");
+      }
+      renderDrawerList();
+    }
+
+    function renderDrawerList() {
+      const key = activeDrawerTab === "fav" ? STORAGE_FAVS : STORAGE_HIST;
+      const list = getStoredList(key);
+      drawerList.innerHTML = "";
+
+      if (list.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "text-center py-12 px-4 text-navy-700/60 text-sm";
+        empty.textContent = activeDrawerTab === "fav"
+          ? "Nenhuma palavra favoritada ainda. Salve suas análises preferidas aqui!"
+          : "Seu histórico está vazio. Analise uma palavra ou frase para começar.";
+        drawerList.appendChild(empty);
+        return;
+      }
+
+      list.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full text-left p-3.5 rounded-xl bg-white hover:bg-cream-100 border border-cream-200 transition-colors shadow-sm cursor-pointer";
+        const title = document.createElement("div");
+        title.className = "font-serif text-lg font-bold text-navy-900 leading-tight";
+        title.textContent = item.termo;
+        const meta = document.createElement("div");
+        meta.className = "text-[11px] text-terracotta-600 font-medium mt-0.5";
+        meta.textContent = `${item.tipo || "Palavra"} • ${item.classeResumo || ""}`;
+        btn.appendChild(title);
+        btn.appendChild(meta);
+        btn.addEventListener("click", () => {
+          currentAnalysis = item;
+          wordInput.value = item.termo;
+          errorState.classList.add("hidden");
+          loadingState.classList.add("hidden");
+          renderAnalysis(item);
+          closeDrawer();
+        });
+        drawerList.appendChild(btn);
+      });
+    }
+
+    // Eventos
+    analyzeForm.addEventListener("submit", e => {
+      e.preventDefault();
+      analyzeTerm(wordInput.value);
+    });
+
+    document.querySelectorAll(".example-chip").forEach(chip => {
+      chip.addEventListener("click", () => analyzeTerm(chip.textContent));
+    });
+
+    toggleDrawerBtn.addEventListener("click", openDrawer);
+    closeDrawerBtn.addEventListener("click", closeDrawer);
+    drawerOverlay.addEventListener("click", closeDrawer);
+    tabFavBtn.addEventListener("click", () => switchDrawerTab("fav"));
+    tabHistBtn.addEventListener("click", () => switchDrawerTab("hist"));
+
+    clearListBtn.addEventListener("click", () => {
+      const key = activeDrawerTab === "fav" ? STORAGE_FAVS : STORAGE_HIST;
+      setStoredList(key, []);
+      renderDrawerList();
+      updateFavButtonState();
+      showToast("Lista limpa.");
+    });
+
+    // Inicialização
+    updateBadge();
+  </script>
+</body>
+</html>
+```
